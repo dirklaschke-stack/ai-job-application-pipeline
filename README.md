@@ -57,7 +57,7 @@ ai-job-application-pipeline/
 
 ### Schritt 1: Passende Stellen finden (`find-matching-jobs`)
 
-Jede Nacht sucht n8n mit 14 Suchbegriffen nach neuen Stellen in Hamburg. Vier Jobportale werden über Apify abgefragt, die Jobsuche der Bundesagentur für Arbeit direkt über deren Schnittstelle.
+Jede Nacht sucht n8n mit 14 Suchbegriffen nach neuen Stellen in Hamburg. LinkedIn, Indeed, Xing und StepStone werden über Apify abgefragt, die Jobsuche der Bundesagentur für Arbeit direkt über deren Schnittstelle.
 
 1. **Vereinheitlichen:** Jede Quelle liefert andere Felder. Der Workflow bringt sie in ein gemeinsames Format.
 2. **Aussortieren:** Unpassende Titel und bereits bekannte Stellen fallen heraus. Die Dublettenprüfung erkennt dieselbe Stelle auch dann, wenn sie auf mehreren Portalen steht.
@@ -115,7 +115,7 @@ Bei einer Absage hilft der Skill beim Nachfassen. Er entwirft eine kurze, freund
 ## 4. Tools & Tech-Stack
 
 * **n8n Cloud:** Zeitplan, Abfragen, Filter, Dublettenprüfung, KI-Vorbewertung, Fehler-Mails
-* **Apify:** Abfrage von vier Jobportalen
+* **Apify:** Abfrage von LinkedIn, Indeed, Xing und StepStone
 * **API der Bundesagentur für Arbeit:** Stellensuche und Detailabruf
 * **Claude (Anthropic):** Claude Haiku 5.5 für die Vorbewertung in n8n, Claude Opus 5.6 im Chat für die Job-Fit-Analyse, dazu Skills für Anschreiben und Auswertung
 * **Claude Code (Desktop-App):** Geplante Aufgabe mit Zugriff auf lokale Dateien
