@@ -1,0 +1,7 @@
+# Private Daten bleiben lokal
+applications.xlsx
+applications/
+status/
+.env
+__pycache__/
+~$*

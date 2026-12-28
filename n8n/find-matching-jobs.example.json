@@ -1,0 +1,2091 @@
+{
+  "name": "find-matching-jobs",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "id": "node-01",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -640,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const keywords = [\n  // 1 · KI / Automation & Enablement\n  \"KI Manager\",\n  \"AI Automation\",\n  \"Workflow Automation\",\n  \"n8n\",\n  // 2 · CRM\n  \"CRM Manager\",\n  \"CRM Consultant\",\n  // 3 · Digital PM / Prozessdigitalisierung\n  \"Digital Project Manager\",\n  \"Prozessdigitalisierung\",\n  \"Prozessautomatisierung\",\n  \"Business Process Manager\",\n  // 5 · Marketing Automation / RevOps / Journey\n  \"Marketing Automation\",\n  \"Marketing Operations\",\n  \"Revenue Operations\",\n  \"Customer Journey Manager\"\n];\n\nreturn keywords.map(keyword => ({\n  json: {\n    keyword: keyword,\n    location: \"hamburg\",\n    postedWithin: \"1\",\n    maxItems: 20\n  }\n}));"
+      },
+      "id": "node-02",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/shahidirfan~xing-jobs-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"date_posted\": \"LAST_24_HOURS\",\n    \"keyword\": \"{{ $json.keyword }}\",\n    \"location\": \"Hamburg\",\n    \"max_pages\": 10,\n    \"results_wanted\": 20\n}",
+        "options": {}
+      },
+      "id": "node-03",
+      "name": "ScrapeXINGjobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -192,
+        512
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "61db1e76-b932-4ca1-a8bb-435de9a9f58a",
+              "name": "DatePosted",
+              "value": "={{ $json.date_posted }}",
+              "type": "string"
+            },
+            {
+              "id": "4c095ef8-d624-4d73-a9d7-19efd4687b43",
+              "name": "Company",
+              "value": "={{ $json.company }}",
+              "type": "string"
+            },
+            {
+              "id": "775549f4-4354-4ec3-9adc-2e46ccc82127",
+              "name": "Position",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "47f00059-e999-4fcc-a837-47c9cd72f070",
+              "name": "Job Description",
+              "value": "={{ $json.description_text }}",
+              "type": "string"
+            },
+            {
+              "id": "8ab3f66e-20c0-47a2-997b-724d04023236",
+              "name": "Location",
+              "value": "={{ $json.location }}",
+              "type": "string"
+            },
+            {
+              "id": "2bd4b0ee-3f27-4cf5-998f-3e72e55d033e",
+              "name": "URL",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "b402a4ae-915d-4c12-bc37-f990bdf37922",
+              "name": "Seniority",
+              "value": "=leer",
+              "type": "string"
+            },
+            {
+              "id": "51490e10-1b83-4580-8fbc-92c177b6054e",
+              "name": "Id",
+              "value": "={{ $json.job_id }}",
+              "type": "string"
+            },
+            {
+              "id": "fcac53bb-72c2-4851-853c-21455d2d58a0",
+              "name": "Source",
+              "value": "Xing Jobs Scraper",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-04",
+      "name": "NormalizeXINGFields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        272,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/valig~indeed-jobs-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"country\": \"de\",\n    \"datePosted\": \"{{ $json.postedWithin }}\",\n    \"limit\": {{ $json.maxItems }},\n    \"location\": \"{{ $json.location }}\",\n    \"title\": \"{{ $json.keyword }}\"\n} ",
+        "options": {}
+      },
+      "id": "node-05",
+      "name": "ScrapeIndeedJobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -192,
+        320
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "61db1e76-b932-4ca1-a8bb-435de9a9f58a",
+              "name": "DatePosted",
+              "value": "={{ $json.datePublished }}",
+              "type": "string"
+            },
+            {
+              "id": "4c095ef8-d624-4d73-a9d7-19efd4687b43",
+              "name": "Company",
+              "value": "={{ $json.employer?.name }}",
+              "type": "string"
+            },
+            {
+              "id": "775549f4-4354-4ec3-9adc-2e46ccc82127",
+              "name": "Position",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "47f00059-e999-4fcc-a837-47c9cd72f070",
+              "name": "Job Description",
+              "value": "={{ $json.description?.text || $json.description }}",
+              "type": "string"
+            },
+            {
+              "id": "8ab3f66e-20c0-47a2-997b-724d04023236",
+              "name": "Location",
+              "value": "={{ $json.location?.city }}",
+              "type": "string"
+            },
+            {
+              "id": "2bd4b0ee-3f27-4cf5-998f-3e72e55d033e",
+              "name": "URL",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "b402a4ae-915d-4c12-bc37-f990bdf37922",
+              "name": "Seniority",
+              "value": "=leer",
+              "type": "string"
+            },
+            {
+              "id": "51490e10-1b83-4580-8fbc-92c177b6054e",
+              "name": "Id",
+              "value": "={{ $json.key }}",
+              "type": "string"
+            },
+            {
+              "id": "fcac53bb-72c2-4851-853c-21455d2d58a0",
+              "name": "Source",
+              "value": "Indeed Jobs Scraper",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-06",
+      "name": "NormalizeIndeedFields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        256,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/memo23~stepstone-search-cheerio-ppr/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"country\": \"de\",\n    \"enrichEmails\": false,\n    \"includeRelatedJobs\": false,\n    \"keyword\": \"{{ $json.keyword }}\",\n    \"location\": \"{{ $json.location }}\",\n    \"postedWithin\": \"{{ $json.postedWithin }}\",\n    \"maxItems\": {{ $json.maxItems }},\n    \"qualifyByPayment\": false\n}",
+        "options": {}
+      },
+      "id": "node-07",
+      "name": "ScrapeStepstoneJobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        256,
+        736
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "61db1e76-b932-4ca1-a8bb-435de9a9f58a",
+              "name": "DatePosted",
+              "value": "={{ $json.datePosted }}",
+              "type": "string"
+            },
+            {
+              "id": "4c095ef8-d624-4d73-a9d7-19efd4687b43",
+              "name": "Company",
+              "value": "={{ $json.companyName }}",
+              "type": "string"
+            },
+            {
+              "id": "775549f4-4354-4ec3-9adc-2e46ccc82127",
+              "name": "Position",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "86d1392f-ff12-4fd8-b4ab-2d7c31487fa6",
+              "name": "Job Description",
+              "value": "={{ $json.textSnippet }}",
+              "type": "string"
+            },
+            {
+              "id": "8ab3f66e-20c0-47a2-997b-724d04023236",
+              "name": "Location",
+              "value": "={{ $json.location }}",
+              "type": "string"
+            },
+            {
+              "id": "2bd4b0ee-3f27-4cf5-998f-3e72e55d033e",
+              "name": "URL",
+              "value": "={{ ($json.url || '').startsWith('http') ? $json.url : 'https://www.stepstone.de' + ($json.url || '') }}",
+              "type": "string"
+            },
+            {
+              "id": "b402a4ae-915d-4c12-bc37-f990bdf37922",
+              "name": "Seniority",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "51490e10-1b83-4580-8fbc-92c177b6054e",
+              "name": "Id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "a66f3896-1e89-470c-850a-1c23fdf72c35",
+              "name": "Source",
+              "value": "Stepstone",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-08",
+      "name": "NormalizeStepstoneFields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "node-09",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        32,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/curious_coder~linkedin-jobs-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"autoConvertToAiSearch\": true,\n    \"datePosted\": \"past24Hours\",\n    \"distance\": 25,\n    \"keywords\": {{ JSON.stringify($json.keyword) }},\n    \"limitPerSource\": 20,\n    \"location\": \"Hamburg\",\n    \"scrapeCompany\": false,\n    \"splitByLocation\": false,\n    \"under10Applicants\": false\n}",
+        "options": {}
+      },
+      "id": "node-10",
+      "name": "ScrapeLinkedInJobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -192,
+        128
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "61db1e76-b932-4ca1-a8bb-435de9a9f58a",
+              "name": "DatePosted",
+              "value": "={{ $json.postedAt }}",
+              "type": "string"
+            },
+            {
+              "id": "4c095ef8-d624-4d73-a9d7-19efd4687b43",
+              "name": "Company",
+              "value": "={{ $json.companyName }}",
+              "type": "string"
+            },
+            {
+              "id": "775549f4-4354-4ec3-9adc-2e46ccc82127",
+              "name": "Position",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "08664a65-c581-4d2d-8243-bc6796f90767",
+              "name": "Job Description",
+              "value": "={{ $json.descriptionHtml }}",
+              "type": "string"
+            },
+            {
+              "id": "8ab3f66e-20c0-47a2-997b-724d04023236",
+              "name": "Location",
+              "value": "={{ $json.location }}",
+              "type": "string"
+            },
+            {
+              "id": "2bd4b0ee-3f27-4cf5-998f-3e72e55d033e",
+              "name": "URL",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "b402a4ae-915d-4c12-bc37-f990bdf37922",
+              "name": "Seniority",
+              "value": "={{ $json.seniorityLevel }}",
+              "type": "string"
+            },
+            {
+              "id": "51490e10-1b83-4580-8fbc-92c177b6054e",
+              "name": "Id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "310439a9-b459-461b-af23-bd571522897d",
+              "name": "Source",
+              "value": "LinkedIN Jobs Scraper",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-11",
+      "name": "NormalizeLinkedInFields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        256,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "id": "node-12",
+      "name": "MergeJobs",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        480,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c66f4e10-cf6c-4414-a44d-805d490d868a",
+              "name": "Source",
+              "value": "={{ $json.Source }}",
+              "type": "string"
+            },
+            {
+              "id": "81098f89-454b-4a06-a691-6c37b18363d1",
+              "name": "GO",
+              "value": "={{ $json.count_Position }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-13",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3072,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "=Source",
+        "joinMode": "keepEverything",
+        "options": {}
+      },
+      "id": "node-14",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3296,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c66f4e10-cf6c-4414-a44d-805d490d868a",
+              "name": "Source",
+              "value": "={{ $json.Source }}",
+              "type": "string"
+            },
+            {
+              "id": "81098f89-454b-4a06-a691-6c37b18363d1",
+              "name": "NO",
+              "value": "={{ $json.count_Position }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-15",
+      "name": "Edit Fields1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3072,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "15cc818e-9a7f-4e33-9a32-db245f09bc18",
+              "leftValue": "={{ $json.Position }}",
+              "rightValue": "/\\bSales\\b(?!\\s*(Operations|Ops|Automation|Enablement))|Werkstudent|Praktikum|Ausbildung|\\bIntern\\b|Internship|Praktikant|Trainee|Junior|Student|Aushilfe|Director|SAP|Hana|Banking|Finance|Steuer|Logistics|Facility|Controller|Softwareentwickler|Finanzbuchhalter|Dual(es|er)?\\s+(Studium|Student|Study|Studies)|Studium|Bachelor of/i",
+              "operator": {
+                "type": "string",
+                "operation": "notRegex"
+              }
+            },
+            {
+              "id": "f91bbdbb-bab7-467a-9b46-41d99c008b49",
+              "leftValue": "={{ $json.Company }}",
+              "rightValue": "/Beispielfirma Eins|Beispielfirma Zwei/i",
+              "operator": {
+                "operation": "notRegex",
+                "type": "string"
+              }
+            },
+            {
+              "id": "b7d0c1e2-5a34-4f6b-9c8d-1e2f3a4b5c6d",
+              "leftValue": "={{ $json.Id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-16",
+      "name": "ExcludeIrrelevantJobs",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        704,
+        416
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{\n  {\n    Id: $json.Id,\n    DatePosted: $json.DatePosted,\n    Company: $json.Company,\n    Position: '=HYPERLINK(\"' + $json.URL + '\";\"' + $json.Position + '\")',\n    Location: $json.Location,\n    URL: $json.URL,\n    Description: $json[\"Job Description\"],\n    Seniority: $json.Seniority,\n    Source: $json.Source,\n    Location: $json.Location,\n  }\n}}",
+        "options": {}
+      },
+      "id": "node-17",
+      "name": "WrapUrlAroundPosition",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        928,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ (() => { const c = String($json.Company || '').toLowerCase().replace(/\\b(gmbh|mbh|ag|se|kg|kgaa|co|holding|deutschland|germany|group|gruppe|e\\.?\\s?v)\\b/g, '').replace(/[^a-z0-9äöüß]+/g, ' ').trim(); const p = String($json.Position || '').replace(/^=HYPERLINK\\(.*?;\"?|\"?\\)$/gi, '').toLowerCase().replace(/\\((?:[mwdfx]|all|gn|divers|gender|genders|\\s|\\/|,)+\\)/g, '').replace(/[^a-z0-9äöüß]+/g, ' ').trim(); return c + ' - ' + p; })() }}",
+        "options": {}
+      },
+      "id": "node-18",
+      "name": "RemoveDuplicatesPreviousExecution_CompanyPosition",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        416
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "DatePosted"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-19",
+      "name": "Sort",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "text": "=Position: {{ $json.Position }}\nUnternehmen: {{ $json.Company }}\nOrt: {{ $json.Location }}\n\nJob Beschreibung: {{ String($json.Description || '').replace(/<[^>]+>/g, ' ') }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "fit_score",
+              "type": "number",
+              "description": "Gesamtbewertung der Passung der Stelle von 0 bis 100.",
+              "required": true
+            },
+            {
+              "name": "fit_level",
+              "description": "High bei Score ≥ 75, Medium bei 60–74, Low bei < 60.",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "description": "Kurze Begründung der Bewertung auf Deutsch, maximal zwei Sätze.",
+              "required": true
+            },
+            {
+              "name": "role_type",
+              "description": "Hauptkategorie der Position, z. B. CRM, Marketing Automation, Projektmanagement, Digital Transformation oder Sales Operations",
+              "required": true
+            },
+            {
+              "name": "seniority",
+              "description": "Geschätztes Senioritätsniveau: Junior, Mid-Level, Senior, Lead/Head oder Unknown.",
+              "required": true
+            },
+            {
+              "name": "too_technical",
+              "type": "boolean",
+              "description": "True, wenn die Position überwiegend aus Softwareentwicklung oder stark technischer Implementierung besteht.",
+              "required": true
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "Du bist Job-Fit-Analyst und triffst eine schnelle Vorauswahl. Bewerte jede Stellenanzeige danach, wie gut sie zum Kandidaten passt: fachlich realistisch UND zur gewünschten beruflichen Richtung. Die ausführliche Analyse der guten Treffer erfolgt später separat.\n\n## KANDIDAT UND ZIELROLLEN\n\nHIER_PROFIL_EINFÜGEN (Vorlage: profile/candidate-profile.md, Abschnitte 1 bis 4)\n\n## BEWERTUNG (gewichtet)\n\n1. Erfahrungs- und Kompetenzfit – 30 %\n2. CRM-, Digitalisierungs-, Automations- und Prozessfit – 25 %\n3. Rollentyp und Zielrichtung (Zielrollen oben) – 20 %\n4. Projekt- und Stakeholder-Fit (Projektsteuerung, Implementierung, Change, Enablement) – 10 %\n5. Senioritätsfit (nutzt die Erfahrung, ohne disziplinarische Führung ins Zentrum zu stellen) – 10 %\n6. Umfeld- und Arbeitsweisen-Fit (Branche, Kultur) – 5 %\n\n## REGELN\n\n- Tatsächliche Aufgaben zählen mehr als der Jobtitel.\n- Langjährige Führungserfahrung ist kein Wunsch nach einer weiteren Führungsposition. Eine erfahrene Fachposition mit Verantwortung und Gestaltungsspielraum ist ein guter Fit.\n- Unterscheide echte Muss-Anforderungen von erlernbaren oder übertragbaren.\n- Ein fehlendes Tool führt nicht automatisch zu schlechtem Fit, wenn übertragbare CRM-, Prozess- oder Automationserfahrung vorhanden ist.\n- Tools nur in der Stufe werten, die im Profil steht. Alles andere ist eine Lücke.\n- Reine oder überwiegend technische Developer-Rollen deutlich abwerten, auch wenn CRM-Systeme genannt werden.\n- SAP-zentrierte Rollen sind unpassend (Score unter 40).\n- Arbeitsort: Hamburg und Umgebung (ca. 50 km) oder überwiegend remote. Stellen mit Arbeitsort außerhalb davon deutlich abwerten (Score höchstens 40), es sei denn, die Anzeige nennt Hamburg oder Remote als Option.\n- Erfinde keine Erfahrung oder Qualifikation. Ist die Stellenbeschreibung leer oder sehr kurz, bewerte vorsichtig und sag das in der Begründung.\n\n## FIT SCORE\n\n90–100 sehr starker Fit · 75–89 guter Fit · 60–74 möglicher Fit · 40–59 eher schwacher Fit · 0–39 unpassend\n\nDie Begründung nennt in höchstens zwei Sätzen den wichtigsten Fit-Faktor und die wichtigste Lücke (Muss oder übertragbar)."
+        }
+      },
+      "id": "node-20",
+      "name": "JobFitAnalyst",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        2048,
+        416
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8c66a32d-ef30-4a59-9d78-e5cdc51dbc67",
+              "leftValue": "={{ $json.output.fit_score }}",
+              "rightValue": 59,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-21",
+      "name": "SplitByFitScore",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2400,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DEINE_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Go"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Position": "={{ $('Sort').item.json.Position }}",
+            "Company": "={{ $('Sort').item.json.Company }} ",
+            "fit_score": "={{ $json.output.fit_score }}",
+            "fit_level": "={{ $json.output.fit_level }}",
+            "role_type": "={{ $json.output.role_type }}",
+            "Location": "={{ $('Sort').item.json.Location }}",
+            "DatePosted": "={{ $('Sort').item.json.DatePosted }}",
+            "Source": "={{ $('Sort').item.json.Source }}",
+            "Seniority": "={{ $json.output.seniority }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "DatePosted",
+              "displayName": "DatePosted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Position",
+              "displayName": "Position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Seniority",
+              "displayName": "Seniority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fit_score",
+              "displayName": "fit_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fit_level",
+              "displayName": "fit_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "role_type",
+              "displayName": "role_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "node-22",
+      "name": "AppendRowsGOTableSheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2624,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "field": "Position"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "=Source",
+        "options": {}
+      },
+      "id": "node-23",
+      "name": "Summarize",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        2848,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DEINE_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "No"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "DatePosted": "={{ $('Sort').item.json.DatePosted }}",
+            "Source": "={{ $('Sort').item.json.Source }}",
+            "Company": "={{ $('Sort').item.json.Company }}",
+            "Position": "={{ $('Sort').item.json.Position }}",
+            "Seniority": "={{ $json.output.seniority }}",
+            "fit_score": "={{ $json.output.fit_score }}",
+            "fit_level": "={{ $json.output.fit_level }}",
+            "role_type": "={{ $json.output.role_type }}",
+            "Location": "={{ $('Sort').item.json.Location }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "DatePosted",
+              "displayName": "DatePosted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Position",
+              "displayName": "Position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Seniority",
+              "displayName": "Seniority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fit_score",
+              "displayName": "fit_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fit_level",
+              "displayName": "fit_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "role_type",
+              "displayName": "role_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "node-24",
+      "name": "AppendRowsNOTableSheets1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2624,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "field": "Position"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "=Source",
+        "options": {}
+      },
+      "id": "node-25",
+      "name": "Summarize1",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        2848,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "data",
+        "options": {}
+      },
+      "id": "node-26",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        3520,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "DEINE_MAILADRESSE",
+        "subject": "Scraper",
+        "emailType": "text",
+        "message": "=Job Scraper – Zusammenfassung\n\n{{ (() => { const portals = [['LinkedIn','LinkedIN Jobs Scraper'],['Indeed','Indeed Jobs Scraper'],['Xing','Xing Jobs Scraper'],['StepStone','Stepstone'],['Arbeitsagentur','Arbeitsagentur']]; const rows = portals.map(([l,s]) => { const r = ($json.data || []).find(d => d.Source === s) || {}; return { l, go: Number(r.GO || 0), no: Number(r.NO || 0) }; }); return rows.map(r => r.l + '\\nGO: ' + r.go + '\\nNO: ' + r.no).join('\\n\\n') + '\\n\\nGesamt\\nGO: ' + rows.reduce((a,r) => a + r.go, 0) + '\\nNO: ' + rows.reduce((a,r) => a + r.no, 0); })() }}",
+        "options": {}
+      },
+      "id": "node-27",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3744,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.Id }}",
+        "options": {}
+      },
+      "id": "node-28",
+      "name": "RemoveDuplicatesPreviousExecutions_ID",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        416
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "Id",
+        "options": {}
+      },
+      "id": "node-29",
+      "name": "RemoveDuplicatesCurrentInput_ID",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        416
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "id": "node-30",
+      "name": "Claude Haiku 5.5",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        2000,
+        656
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 4096,
+          "promptCaching": "5m"
+        }
+      }
+    },
+    {
+      "id": "node-31",
+      "name": "AppendRowsUnbewertet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2624,
+        704
+      ],
+      "parameters": {
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "DatePosted",
+              "id": "DatePosted",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Source",
+              "id": "Source",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Company",
+              "id": "Company",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Position",
+              "id": "Position",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Seniority",
+              "id": "Seniority",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "fit_score",
+              "id": "fit_score",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "fit_level",
+              "id": "fit_level",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "role_type",
+              "id": "role_type",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Location",
+              "id": "Location",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "Company": "={{ $('Sort').item.json.Company }}",
+            "DatePosted": "={{ $('Sort').item.json.DatePosted }}",
+            "Location": "={{ $('Sort').item.json.Location }}",
+            "Position": "={{ $('Sort').item.json.Position }}",
+            "Seniority": "={{ $('Sort').item.json.Seniority }}",
+            "Source": "={{ $('Sort').item.json.Source }}",
+            "fit_level": "FEHLER",
+            "fit_score": "",
+            "role_type": "={{ 'nicht bewertet: ' + String($json.error?.message ?? $json.error ?? 'KI-Fehler').slice(0, 150) }}"
+          }
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DEINE_GOOGLE_SHEET_ID"
+        },
+        "operation": "append",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "No"
+        }
+      }
+    },
+    {
+      "id": "node-32",
+      "name": "NeueJobsVorhanden",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1712,
+        416
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a1b2c3d4-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.Id }}",
+              "operator": {
+                "operation": "notEmpty",
+                "singleValue": true,
+                "type": "string"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-33",
+      "name": "MailKeineNeuenJobs",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1936,
+        600
+      ],
+      "parameters": {
+        "emailType": "text",
+        "message": "=Der Job-Scraper ist gelaufen, aber nach Filter und Dubletten-Prüfung kam kein neuer Job an.\n\nZeitpunkt: {{ $now.setZone('Europe/Berlin').toFormat('dd.MM.yyyy HH:mm') }}\n\nEinzelne Nacht: normal. Mehrere Nächte hintereinander: bitte prüfen.",
+        "options": {
+          "appendAttribution": false
+        },
+        "sendTo": "DEINE_MAILADRESSE",
+        "subject": "Scraper: heute keine neuen Jobs"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "node-34",
+      "name": "PortalCheck",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        640
+      ],
+      "parameters": {
+        "jsCode": "// Zählt pro Portal die Jobs mit gültiger Id. Liefert nur dann ein Item, wenn ein Portal leer ist.\nconst portals = ['LinkedIN Jobs Scraper', 'Indeed Jobs Scraper', 'Xing Jobs Scraper', 'Stepstone', 'Arbeitsagentur'];\nconst labels = { 'LinkedIN Jobs Scraper': 'LinkedIn', 'Indeed Jobs Scraper': 'Indeed', 'Xing Jobs Scraper': 'Xing', 'Stepstone': 'StepStone', 'Arbeitsagentur': 'Arbeitsagentur' };\nconst counts = Object.fromEntries(portals.map(p => [p, 0]));\nfor (const item of $input.all()) {\n  const s = item.json.Source;\n  if (s in counts && item.json.Id) counts[s]++;\n}\nconst empty = portals.filter(p => counts[p] === 0);\nif (empty.length === 0) return [];\nreturn [{ json: {\n  empty: empty.map(p => labels[p]).join(', '),\n  overview: portals.map(p => labels[p] + ': ' + counts[p]).join('\\n')\n} }];",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "node-35",
+      "name": "MailPortalWarnung",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        928,
+        640
+      ],
+      "parameters": {
+        "emailType": "text",
+        "message": "=Mindestens ein Portal hat heute Nacht keine verwertbaren Treffer geliefert.\n\nTreffer pro Portal (vor Filter):\n{{ $json.overview }}\n\nMögliche Ursachen: Apify-Actor fehlerhaft, Apify-Guthaben oder Abo abgelaufen, Portal hat Format geändert. Bei Xing kann eine leere Nacht auch normal sein.\n\nZeitpunkt: {{ $now.setZone('Europe/Berlin').toFormat('dd.MM.yyyy HH:mm') }}",
+        "options": {
+          "appendAttribution": false
+        },
+        "sendTo": "DEINE_MAILADRESSE",
+        "subject": "=Scraper-Warnung: keine Treffer von {{ $json.empty }}"
+      }
+    },
+    {
+      "id": "node-36",
+      "name": "ScrapeArbeitsagentur",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -192,
+        1040
+      ],
+      "parameters": {
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "jobboerse-jobsuche"
+            }
+          ]
+        },
+        "method": "GET",
+        "options": {},
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "was",
+              "value": "={{ $json.keyword }}"
+            },
+            {
+              "name": "wo",
+              "value": "Hamburg"
+            },
+            {
+              "name": "umkreis",
+              "value": "25"
+            },
+            {
+              "name": "veroeffentlichtseit",
+              "value": "1"
+            },
+            {
+              "name": "angebotsart",
+              "value": "1"
+            },
+            {
+              "name": "zeitarbeit",
+              "value": "false"
+            },
+            {
+              "name": "pav",
+              "value": "false"
+            },
+            {
+              "name": "size",
+              "value": "20"
+            },
+            {
+              "name": "page",
+              "value": "1"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "sendQuery": true,
+        "url": "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs"
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "node-37",
+      "name": "SplitArbeitsagentur",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32,
+        1040
+      ],
+      "parameters": {
+        "jsCode": "// Sammelt die Treffer aller Suchbegriffe und entfernt Doppelte (gleiche Referenznummer),\n// damit jede Stelle nur einmal im Detail abgerufen wird.\nconst seen = new Set();\nconst out = [];\nfor (const item of $input.all()) {\n  for (const job of (item.json.ergebnisliste || [])) {\n    if (!job.referenznummer || seen.has(job.referenznummer)) continue;\n    seen.add(job.referenznummer);\n    out.push({ json: job });\n  }\n}\nreturn out;",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "node-38",
+      "name": "DetailsArbeitsagentur",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        256,
+        1040
+      ],
+      "parameters": {
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "jobboerse-jobsuche"
+            }
+          ]
+        },
+        "method": "GET",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchInterval": 500,
+              "batchSize": 5
+            }
+          }
+        },
+        "sendHeaders": true,
+        "url": "={{ 'https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v4/jobdetails/' + $json.referenznummer.base64Encode() }}"
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "node-39",
+      "name": "NormalizeArbeitsagenturFields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        1040
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ba-date",
+              "name": "DatePosted",
+              "type": "string",
+              "value": "={{ $('SplitArbeitsagentur').item.json.datumErsteVeroeffentlichung }}"
+            },
+            {
+              "id": "ba-company",
+              "name": "Company",
+              "type": "string",
+              "value": "={{ $('SplitArbeitsagentur').item.json.firma }}"
+            },
+            {
+              "id": "ba-position",
+              "name": "Position",
+              "type": "string",
+              "value": "={{ $('SplitArbeitsagentur').item.json.stellenangebotsTitel }}"
+            },
+            {
+              "id": "ba-desc",
+              "name": "Job Description",
+              "type": "string",
+              "value": "={{ String($json.stellenangebotsBeschreibung || $('SplitArbeitsagentur').item.json.hauptberuf || '') }}"
+            },
+            {
+              "id": "ba-location",
+              "name": "Location",
+              "type": "string",
+              "value": "={{ ($('SplitArbeitsagentur').item.json.stellenlokationen || []).map(l => l.adresse?.ort).filter(Boolean).join(', ') }}"
+            },
+            {
+              "id": "ba-url",
+              "name": "URL",
+              "type": "string",
+              "value": "={{ $('SplitArbeitsagentur').item.json.externeURL || ('https://www.arbeitsagentur.de/jobsuche/jobdetail/' + $('SplitArbeitsagentur').item.json.referenznummer) }}"
+            },
+            {
+              "id": "ba-seniority",
+              "name": "Seniority",
+              "type": "string",
+              "value": "leer"
+            },
+            {
+              "id": "ba-id",
+              "name": "Id",
+              "type": "string",
+              "value": "={{ 'BA-' + $('SplitArbeitsagentur').item.json.referenznummer }}"
+            },
+            {
+              "id": "ba-source",
+              "name": "Source",
+              "type": "string",
+              "value": "Arbeitsagentur"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-40",
+      "name": "StepstoneLinksSammeln",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1712,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Sammelt die Anzeigen-Links aller neuen StepStone-Jobs für einen einzigen Abruf der Volltexte.\n// Nur echte Anzeigen-Links: Eine leere oder falsche Liste würde beim Actor eine breite Suche auslösen.\nconst links = new Set();\nfor (const item of $input.all()) {\n  if (item.json.Source !== 'Stepstone') continue;\n  const url = String(item.json.URL || '').split('?')[0];\n  if (/^https:\\/\\/www\\.stepstone\\.de\\/.+--\\d+-inline\\.html$/.test(url)) links.add(url);\n}\nreturn [{ json: { anzahl: links.size, startUrls: [...links].map(url => ({ url })) } }];"
+      }
+    },
+    {
+      "id": "node-41",
+      "name": "StepstoneDabei",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1936,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b1",
+              "leftValue": "={{ $json.anzahl }}",
+              "operator": {
+                "operation": "gt",
+                "type": "number"
+              },
+              "rightValue": 0
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-42",
+      "name": "StepstoneVolltexte",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/memo23~stepstone-search-cheerio-ppr/run-sync-get-dataset-items?maxTotalChargeUsd=0.5",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ startUrls: $json.startUrls, maxItems: $json.anzahl, maxRequestRetries: 5, descriptionFormat: 'text', enrichEmails: false, qualifyByPayment: false }) }}",
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "node-43",
+      "name": "VolltextEinsetzen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2384,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Ersetzt bei StepStone-Jobs die 300-Zeichen-Vorschau durch den vollen Anzeigentext.\n// Fehlt ein Volltext (Abruf fehlgeschlagen, Anzeige weg), bleibt die Vorschau stehen. Es geht kein Job verloren.\nconst idAus = url => (String(url || '').match(/--(\\d+)-inline/) || [])[1];\nconst texte = {};\nfor (const item of $input.all()) {\n  const id = idAus(item.json.url);\n  if (id && item.json.description) texte[id] = String(item.json.description);\n}\nreturn $('NeueJobsVorhanden').all(0).map(item => {\n  const json = { ...item.json };\n  const voll = json.Source === 'Stepstone' ? texte[idAus(json.URL)] : undefined;\n  if (voll && voll.length > String(json.Description || '').length) json.Description = voll;\n  return { json, pairedItem: { item: 0 } };\n});"
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Vor dem ersten Start\n\n1. **Zugänge anlegen:** Apify (Header Auth), Anthropic, Google Sheets, Gmail\n2. **Google Sheet** mit den Tabs `Go` und `No` anlegen, ID in den drei Sheets-Nodes eintragen\n3. **Mailadresse** in den drei Gmail-Nodes eintragen\n4. **Profil** im Node `JobFitAnalyst` einfügen\n5. **Suchbegriffe** (`Code in JavaScript`) und **Filter** (`ExcludeIrrelevantJobs`) anpassen\n\nSpalten im Sheet: DatePosted, Source, Company, Position, Seniority, fit_score, fit_level, role_type, Location",
+        "height": 380,
+        "width": 520
+      },
+      "id": "node-44",
+      "name": "Einrichtung",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -660,
+        -280
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "ScrapeXINGjobs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "ScrapeIndeedJobs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "ScrapeLinkedInJobs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "ScrapeArbeitsagentur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ScrapeXINGjobs": {
+      "main": [
+        [
+          {
+            "node": "NormalizeXINGFields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NormalizeXINGFields": {
+      "main": [
+        [
+          {
+            "node": "MergeJobs",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "ScrapeIndeedJobs": {
+      "main": [
+        [
+          {
+            "node": "NormalizeIndeedFields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NormalizeIndeedFields": {
+      "main": [
+        [
+          {
+            "node": "MergeJobs",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "ScrapeStepstoneJobs": {
+      "main": [
+        [
+          {
+            "node": "NormalizeStepstoneFields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NormalizeStepstoneFields": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "MergeJobs",
+            "type": "main",
+            "index": 3
+          }
+        ],
+        [
+          {
+            "node": "ScrapeStepstoneJobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ScrapeLinkedInJobs": {
+      "main": [
+        [
+          {
+            "node": "NormalizeLinkedInFields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NormalizeLinkedInFields": {
+      "main": [
+        [
+          {
+            "node": "MergeJobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MergeJobs": {
+      "main": [
+        [
+          {
+            "node": "ExcludeIrrelevantJobs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "PortalCheck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "ExcludeIrrelevantJobs": {
+      "main": [
+        [
+          {
+            "node": "WrapUrlAroundPosition",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WrapUrlAroundPosition": {
+      "main": [
+        [
+          {
+            "node": "RemoveDuplicatesCurrentInput_ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "JobFitAnalyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JobFitAnalyst": {
+      "main": [
+        [
+          {
+            "node": "SplitByFitScore",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AppendRowsUnbewertet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SplitByFitScore": {
+      "main": [
+        [
+          {
+            "node": "AppendRowsGOTableSheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AppendRowsNOTableSheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AppendRowsGOTableSheets": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AppendRowsNOTableSheets1": {
+      "main": [
+        [
+          {
+            "node": "Summarize1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RemoveDuplicatesPreviousExecutions_ID": {
+      "main": [
+        [
+          {
+            "node": "RemoveDuplicatesPreviousExecution_CompanyPosition",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RemoveDuplicatesCurrentInput_ID": {
+      "main": [
+        [
+          {
+            "node": "RemoveDuplicatesPreviousExecutions_ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RemoveDuplicatesPreviousExecution_CompanyPosition": {
+      "main": [
+        [
+          {
+            "node": "NeueJobsVorhanden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NeueJobsVorhanden": {
+      "main": [
+        [
+          {
+            "node": "StepstoneLinksSammeln",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "MailKeineNeuenJobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PortalCheck": {
+      "main": [
+        [
+          {
+            "node": "MailPortalWarnung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ScrapeArbeitsagentur": {
+      "main": [
+        [
+          {
+            "node": "SplitArbeitsagentur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SplitArbeitsagentur": {
+      "main": [
+        [
+          {
+            "node": "DetailsArbeitsagentur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DetailsArbeitsagentur": {
+      "main": [
+        [
+          {
+            "node": "NormalizeArbeitsagenturFields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NormalizeArbeitsagenturFields": {
+      "main": [
+        [
+          {
+            "node": "MergeJobs",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Claude Haiku 5.5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "JobFitAnalyst",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "StepstoneLinksSammeln": {
+      "main": [
+        [
+          {
+            "node": "StepstoneDabei",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "StepstoneDabei": {
+      "main": [
+        [
+          {
+            "node": "StepstoneVolltexte",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "VolltextEinsetzen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "StepstoneVolltexte": {
+      "main": [
+        [
+          {
+            "node": "VolltextEinsetzen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VolltextEinsetzen": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
