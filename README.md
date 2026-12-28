@@ -2,14 +2,7 @@
 
 > **Finden, bewerten, entwerfen, auswerten: ein durchgängiger Arbeitsablauf mit KI und Automatisierung, gebaut und im Einsatz an einem echten Prozess, meiner eigenen Jobsuche. Die KI bereitet vor, die Entscheidungen treffe ich.**
 
-```mermaid
-flowchart LR
-    A["1 · Finden<br/>find-matching-jobs<br/>(n8n-Workflow)"] --> B["2 · Bewerten<br/>analyze-job-fit<br/>(Claude-Skill)"]
-    B --> C["3 · Entwerfen<br/>draft-cover-letter-cyrano<br/>(Claude-Skill)"]
-    C --> D["Ich gebe frei<br/>und bewerbe mich"]
-    D --> E["4 · Auswerten<br/>check-application-replies<br/>(Claude-Skill, täglich)"]
-    E -. "Erkenntnisse für die<br/>nächste Bewerbung" .-> B
-```
+![Überblick: AI Job Application Pipeline](assets/ai_job_application_pipeline.png)
 
 ---
 
@@ -36,6 +29,7 @@ Ein Workflow, drei Skills und eine geplante Aufgabe:
 ```text
 ai-job-application-pipeline/
 ├── README.md                          # Diese Projektdokumentation
+├── assets/                            # Übersichtsbild (PNG und SVG)
 ├── n8n/
 │   └── find-matching-jobs.example.json    # Workflow-Export ohne Zugangsdaten
 ├── skills/
