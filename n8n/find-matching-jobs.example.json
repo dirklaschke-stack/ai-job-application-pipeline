@@ -582,6 +582,20 @@
     },
     {
       "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Entfernt dieselbe Stelle, wenn sie in DIESER Nacht von mehreren Portalen kommt.\n// Vergleich: Firma + Titel, gleiche Bereinigung wie im Node RemoveDuplicatesPreviousExecution_CompanyPosition.\n// Behalten wird die Anzeige mit dem längsten Text, damit die KI am meisten zu lesen hat.\nconst schluessel = job => {\n  const firma = String(job.Company || '').toLowerCase()\n    .replace(/\\b(gmbh|mbh|ag|se|kg|kgaa|co|holding|deutschland|germany|group|gruppe|e\\.?\\s?v)\\b/g, '')\n    .replace(/[^a-z0-9äöüß]+/g, ' ').trim();\n  const titel = String(job.Position || '').replace(/^=HYPERLINK\\(.*?;\"?|\"?\\)$/gi, '').toLowerCase()\n    .replace(/\\((?:[mwdfx]|all|gn|divers|gender|genders|\\s|\\/|,)+\\)/g, '')\n    .replace(/[^a-z0-9äöüß]+/g, ' ').trim();\n  // Ohne Firma oder Titel nicht vergleichen, damit nichts versehentlich verschwindet\n  return firma && titel ? firma + ' - ' + titel : null;\n};\nconst textLaenge = job => String(job.Description || '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim().length;\n\nconst beste = new Map();\n$input.all().forEach((item, index) => {\n  const k = schluessel(item.json) ?? 'einzeln-' + index;\n  const bisher = beste.get(k);\n  const laenge = textLaenge(item.json);\n  if (!bisher || laenge > bisher.laenge) beste.set(k, { item, index, laenge });\n});\nreturn [...beste.values()].map(({ item, index }) => ({ json: item.json, pairedItem: { item: index } }));\n"
+      },
+      "id": "node-45",
+      "name": "RemoveDuplicatesCurrentInput_CompanyPosition",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1488,
+        240
+      ]
+    },
+    {
+      "parameters": {
         "operation": "removeItemsSeenInPreviousExecutions",
         "dedupeValue": "={{ (() => { const c = String($json.Company || '').toLowerCase().replace(/\\b(gmbh|mbh|ag|se|kg|kgaa|co|holding|deutschland|germany|group|gruppe|e\\.?\\s?v)\\b/g, '').replace(/[^a-z0-9äöüß]+/g, ' ').trim(); const p = String($json.Position || '').replace(/^=HYPERLINK\\(.*?;\"?|\"?\\)$/gi, '').toLowerCase().replace(/\\((?:[mwdfx]|all|gn|divers|gender|genders|\\s|\\/|,)+\\)/g, '').replace(/[^a-z0-9äöüß]+/g, ' ').trim(); return c + ' - ' + p; })() }}",
         "options": {}
@@ -685,10 +699,10 @@
             {
               "id": "8c66a32d-ef30-4a59-9d78-e5cdc51dbc67",
               "leftValue": "={{ $json.output.fit_score }}",
-              "rightValue": 59,
+              "rightValue": 64,
               "operator": {
                 "type": "number",
-                "operation": "gt"
+                "operation": "gte"
               }
             }
           ],
@@ -859,6 +873,39 @@
       "position": [
         2848,
         320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "no-above-30",
+              "leftValue": "={{ $json.output.fit_score }}",
+              "rightValue": 30,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-46",
+      "name": "FilterNoAbove30",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        2512,
+        608
       ]
     },
     {
@@ -1853,7 +1900,7 @@
         ],
         [
           {
-            "node": "AppendRowsNOTableSheets1",
+            "node": "FilterNoAbove30",
             "type": "main",
             "index": 0
           }
@@ -1919,7 +1966,7 @@
       "main": [
         [
           {
-            "node": "RemoveDuplicatesPreviousExecution_CompanyPosition",
+            "node": "RemoveDuplicatesCurrentInput_CompanyPosition",
             "type": "main",
             "index": 0
           }
@@ -2077,6 +2124,28 @@
         [
           {
             "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RemoveDuplicatesCurrentInput_CompanyPosition": {
+      "main": [
+        [
+          {
+            "node": "RemoveDuplicatesPreviousExecution_CompanyPosition",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FilterNoAbove30": {
+      "main": [
+        [
+          {
+            "node": "AppendRowsNOTableSheets1",
             "type": "main",
             "index": 0
           }

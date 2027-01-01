@@ -54,9 +54,9 @@ ai-job-application-pipeline/
 Jede Nacht sucht n8n mit 14 Suchbegriffen nach neuen Stellen in Hamburg. LinkedIn, Indeed, Xing und StepStone werden über Apify abgefragt, die Jobsuche der Bundesagentur für Arbeit direkt über deren Schnittstelle.
 
 1. **Vereinheitlichen:** Jede Quelle liefert andere Felder. Der Workflow bringt sie in ein gemeinsames Format.
-2. **Aussortieren:** Unpassende Titel und bereits bekannte Stellen fallen heraus. Die Dublettenprüfung erkennt dieselbe Stelle auch dann, wenn sie auf mehreren Portalen steht.
+2. **Aussortieren:** Unpassende Titel und bereits bekannte Stellen fallen heraus. Steht dieselbe Stelle unter gleichem Firmennamen auf mehreren Portalen, bleibt nur die Anzeige mit dem längsten Text übrig.
 3. **Vorbewerten:** Claude Haiku vergibt einen Fit Score von 0 bis 100 und begründet ihn.
-4. **Ablegen:** Ab 60 Punkten landet die Stelle im Tab „Go“, sonst in „No“. Eine Mail fasst die Nacht zusammen.
+4. **Ablegen:** Ab 64 Punkten landet die Stelle im Tab „Go“, von 31 bis 63 in „No“. Alles darunter wird nicht gespeichert. Eine Mail fasst die Nacht zusammen.
 
 <details>
 <summary><strong>Detail: Was passiert, wenn etwas schiefgeht?</strong></summary>
@@ -121,6 +121,7 @@ Bei einer Absage hilft der Skill beim Nachfassen. Er entwirft eine kurze, freund
 ### Was ich beim Bauen gelernt habe
 
 * **„Erfolgreich“ heißt nicht, dass etwas ankommt.** Wochenlang lief der Workflow ohne Fehlermeldung durch und lieferte trotzdem nichts. In einer Nacht waren es 456 gefundene Stellen, 144 nach dem Filter und 0 im Sheet. Ursache war ein fester Text anstelle einer Variablen in der Dublettenprüfung: Jede Stelle galt als bekannt. Seitdem meldet sich der Workflow auch dann, wenn nichts ankommt.
+* **Doppelte fallen erst im Alltag auf.** Die Dublettenprüfung verglich neue Stellen nur mit früheren Nächten. Lieferten drei Portale dieselbe Stelle in derselben Nacht, kamen alle drei durch. Aufgefallen ist mir das erst beim Lesen der Liste. Mit den Daten einer echten Nacht nachgerechnet, bleiben durch die zusätzliche Prüfung 73 statt 79 Stellen übrig.
 * **Unbeaufsichtigte KI braucht enge Leitplanken.** Einer der ersten geplanten Läufe blieb stehen, weil Claude sich spontan ein Hilfsskript schreiben wollte und dafür auf meine Freigabe wartete. Ich war aber nicht da. Die Lösung war keine pauschale Erlaubnis, sondern eine genauere Anweisung.
 * **Freigaben gehören dorthin, wo etwas nach außen geht.** Suchen, sortieren und entwerfen darf die KI allein. Absenden und eintragen nicht.
 * **Fakten brauchen eine einzige Quelle.** Analyse und Anschreiben greifen auf dasselbe Profil zu. Sonst erzählen beide irgendwann verschiedene Geschichten.
@@ -137,7 +138,7 @@ Zuerst bewertete Claude Sonnet 5.5 die Stellen. Gute Ergebnisse, aber rund 2 $ p
 
 *Berechnet aus den Token-Zahlen der echten Läufe und den Listenpreisen von Anthropic (Stand Dezember 2026), ohne Steuern und ohne die Kosten für n8n und Apify.*
 
-* **Die Qualität reicht für die Vorauswahl.** In der ersten Nacht mit Haiku landeten 10 % der Stellen im Tab „Go“, in der Nacht davor mit Sonnet 9 %. Das ist ein Anhaltspunkt, kein Beweis, denn es waren verschiedene Stellen.
+* **Die Qualität reicht für die Vorauswahl.** In der ersten Nacht mit Haiku landeten 10 % der Stellen im Tab „Go“ (damals ab 60 Punkten), in der Nacht davor mit Sonnet 9 %. Das ist ein Anhaltspunkt, kein Beweis, denn es waren verschiedene Stellen.
 * **Der Listenpreis erzählt nicht alles.** Laut Preisliste ist Haiku 20-mal günstiger, in der Praxis war es 14-mal. Der Grund: Haiku schreibt ausführlicher, und die Anzeigentexte sind inzwischen vollständiger. Deshalb zähle ich, was eine bewertete Stelle kostet.
 * **Das passende Modell für den passenden Schritt.** Haiku 5.5 für die Masse, Claude Opus 5.6 für die gründliche Analyse der wenigen Stellen, die übrig bleiben.
 
